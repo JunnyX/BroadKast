@@ -21,6 +21,14 @@ jobs:
       - name: Crear archivo User.xcconfig faltante
         run: touch Config/User.xcconfig
 
+      - name: Descargar dependencias y parchar VRMKit
+        run: |
+          xcodebuild -resolvePackageDependencies -project Moblin.xcodeproj -scheme Moblin -derivedDataPath build
+          FILE="build/SourcePackages/checkouts/VRMKit/Sources/VRMRealityKit/Loading/GLTFSceneBuilder.swift"
+          if [ -f "$FILE" ]; then
+            sed -i '' 's/mesh\.skinIndex\.map/mesh.skinIndex.flatMap/g' "$FILE"
+          fi
+
       - name: Compilar app sin firma (Unsigned)
         run: |
           xcodebuild \
