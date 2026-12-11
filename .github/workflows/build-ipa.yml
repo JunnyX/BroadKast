@@ -5,11 +5,18 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-latest
 
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
+
+      - name: Seleccionar el Xcode más reciente
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "Usando: $LATEST_XCODE"
+          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          swift --version
 
       - name: Compilar app sin firma (Unsigned)
         run: |
