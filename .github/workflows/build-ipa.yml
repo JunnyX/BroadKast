@@ -24,10 +24,12 @@ jobs:
       - name: Descargar dependencias y parchar VRMKit
         run: |
           xcodebuild -resolvePackageDependencies -project Moblin.xcodeproj -scheme Moblin -derivedDataPath build
-          FILE="build/SourcePackages/checkouts/VRMKit/Sources/VRMRealityKit/Loading/GLTFSceneBuilder.swift"
-          if [ -f "$FILE" ]; then
-            sed -i '' 's/mesh\.skinIndex\.map/mesh.skinIndex.flatMap/g' "$FILE"
-          fi
+          python3 -c '
+          p = "build/SourcePackages/checkouts/VRMKit/Sources/VRMRealityKit/Loading/GLTFSceneBuilder.swift"
+          s = open(p).read()
+          s = s.replace("try mesh.skinIndex.map { try skeleton(withSkinIndex: $0) }", "mesh.skinIndex != nil ? try skeleton(withSkinIndex: mesh.skinIndex!) : nil")
+          open(p, "w").write(s)
+          '
 
       - name: Compilar app sin firma (Unsigned)
         run: |
